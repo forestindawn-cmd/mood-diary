@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>무드 다이어리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #34495e;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .weather-item {
+            aspect-ratio: 1;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .weather-item:hover {
+            border-color: #007bff;
+            background-color: #f8f9ff;
+        }
+
+        .weather-item.selected {
+            border-color: #007bff;
+            background-color: #007bff;
+            color: white;
+        }
+
+        .mood-scale {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .mood-number {
+            aspect-ratio: 1;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .mood-number:hover {
+            border-color: #28a745;
+            background-color: #f8fff8;
+        }
+
+        .mood-number.selected {
+            border-color: #28a745;
+            background-color: #28a745;
+            color: white;
+        }
+
+        .energy-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .energy-bar {
+            height: 80px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+        }
+
+        .energy-bar:hover {
+            border-color: #b19cd9;
+        }
+
+        .energy-bar.selected {
+            border-color: #b19cd9;
+        }
+
+        .energy-fill {
+            width: 100%;
+            background-color: #343a40;
+            border-radius: 0 0 4px 4px;
+            transition: all 0.3s ease;
+        }
+
+        .energy-bar.selected .energy-fill {
+            background-color: #b19cd9;
+        }
+
+        .energy-bar:nth-child(1) .energy-fill { height: 20%; }
+        .energy-bar:nth-child(2) .energy-fill { height: 40%; }
+        .energy-bar:nth-child(3) .energy-fill { height: 60%; }
+        .energy-bar:nth-child(4) .energy-fill { height: 80%; }
+        .energy-bar:nth-child(5) .energy-fill { height: 100%; }
+
+        .self-care-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .self-care-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .self-care-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .self-care-item.checked {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #28a745;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .other-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .journal-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .save-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .save-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .save-section {
+            text-align: center;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .report-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+            white-space: nowrap;
+        }
+
+        .report-btn:hover {
+            background-color: #218838;
+        }
+
+        .history-section {
+            margin-top: 40px;
+            border-top: 2px solid #e9ecef;
+            padding-top: 30px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #007bff;
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        /* 달력 스타일 */
+        .calendar-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-nav {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .calendar-nav:hover {
+            background: #0056b3;
+        }
+
+        .calendar-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .calendar-day-header {
+            background: #f8f9fa;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .calendar-day {
+            background: white;
+            padding: 8px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: #f8f9ff;
+        }
+
+        .calendar-day.other-month {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .calendar-day.today {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+
+        .calendar-day.has-data {
+            background: #d4edda;
+        }
+
+        .calendar-day.has-data:hover {
+            background: #c3e6cb;
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .day-mood {
+            font-size: 1.2em;
+            margin-bottom: 2px;
+        }
+
+        .day-indicators {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .day-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #007bff;
+        }
+
+        .day-indicator.weather { background: #17a2b8; }
+        .day-indicator.selfcare { background: #28a745; }
+        .day-indicator.journal { background: #ffc107; }
+
+        /* 상세 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .modal-close:hover {
+            color: #000;
+        }
+
+        .modal-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-date {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .detail-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-content {
+            color: #495057;
+            line-height: 1.5;
+        }
+
+        .mood-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #28a745;
+        }
+
+        .energy-display {
+            display: flex;
+            gap: 4px;
+            margin-top: 5px;
+        }
+
+        .energy-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e9ecef;
+        }
+
+        .energy-dot.filled {
+            background: #b19cd9;
+        }
+
+        .care-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .care-tag {
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+        }
+
+        /* 헤더 스타일 */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .help-btn {
+            background-color: white;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .help-btn:hover {
+            background-color: #f8f9fa;
+            border-color: #6c757d;
+            color: #495057;
+        }
+
+        /* 도움말 모달 스타일 */
+        .help-modal-content {
+            max-width: 700px;
+            max-height: 85vh;
+        }
+
+        .help-content {
+            line-height: 1.6;
+        }
+
+        .help-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .help-section h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .help-section p {
+            margin: 0;
+            color: #495057;
+        }
+
+        /* 크레딧 섹션 */
+        .credit-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .credit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .credit-label {
+            font-weight: 500;
+        }
+
+        .blog-link {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .blog-link:hover {
+            color: #0056b3;
+            background: #e3f2fd;
+        }
+
+        @media (max-width: 768px) {
+            .weather-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .mood-scale {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .energy-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .self-care-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-day {
+                min-height: 50px;
+                padding: 4px;
+            }
+            
+            .day-mood {
+                font-size: 1em;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                padding: 20px;
+            }
+
+            .credit-section {
+                padding: 12px 15px;
+            }
+
+            .header-left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .help-btn {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+
+            .help-modal-content {
+                margin: 5% auto;
+                padding: 15px;
+                max-height: 90vh;
+            }
+
+            .help-section {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .save-section {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .save-btn, .report-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>MOOD DIARY</h1>
+                <button class="help-btn" onclick="showHelpModal()">사용설명서</button>
+            </div>
+            <input type="date" id="dateInput" class="date-input" max="">
+        </div>
+
+        <div id="saveAlert" class="alert" style="display: none;">
+            기록이 저장되었습니다! 📝
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Today's weather</h3>
+            <div class="weather-grid">
+                <div class="weather-item" data-weather="sunny">☀️</div>
+                <div class="weather-item" data-weather="cloudy">☁️</div>
+                <div class="weather-item" data-weather="overcast">⛅</div>
+                <div class="weather-item" data-weather="rainy">🌧️</div>
+                <div class="weather-item" data-weather="windy">💨</div>
+                <div class="weather-item" data-weather="snowy">❄️</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Mood scale</h3>
+            <div class="mood-scale">
+                <div class="mood-number" data-mood="1">1</div>
+                <div class="mood-number" data-mood="2">2</div>
+                <div class="mood-number" data-mood="3">3</div>
+                <div class="mood-number" data-mood="4">4</div>
+                <div class="mood-number" data-mood="5">5</div>
+                <div class="mood-number" data-mood="6">6</div>
+                <div class="mood-number" data-mood="7">7</div>
+                <div class="mood-number" data-mood="8">8</div>
+                <div class="mood-number" data-mood="9">9</div>
+                <div class="mood-number" data-mood="10">10</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Energy level</h3>
+            <div class="energy-grid">
+                <div class="energy-bar" data-energy="1">
+                    <div class="energy-fill"></div>
+                </div>
+                <div class="energy-bar" data-energy="2">
+                    <div class="energy-fill"></div>
+                </div>
+                <div class="energy-bar" data-energy="3">
+                    <div class="energy-fill"></div>
+                </div>
+                <div class="energy-bar" data-energy="4">
+                    <div class="energy-fill"></div>
+                </div>
+                <div class="energy-bar" data-energy="5">
+                    <div class="energy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Self-care</h3>
+            <div class="self-care-grid">
+                <div class="self-care-item" data-care="exercise">
+                    <div class="checkbox"></div>
+                    <span>운동</span>
+                </div>
+                <div class="self-care-item" data-care="meditation">
+                    <div class="checkbox"></div>
+                    <span>명상</span>
+                </div>
+                <div class="self-care-item" data-care="sleep">
+                    <div class="checkbox"></div>
+                    <span>충분한 잠</span>
+                </div>
+                <div class="self-care-item" data-care="other">
+                    <div class="checkbox"></div>
+                    <span>기타:</span>
+                </div>
+            </div>
+            <input type="text" id="otherCare" class="other-input" placeholder="기타 자기관리 활동을 입력하세요...">
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">오늘의 감정일기</h3>
+            <textarea id="journalText" class="journal-area" placeholder="오늘 하루 어떠셨나요? 감정과 생각을 자유롭게 적어보세요..."></textarea>
+        </div>
+
+        <div class="save-section">
+            <button class="save-btn" onclick="saveEntry()">💾 기록 저장하기</button>
+            <button class="report-btn" onclick="downloadMonthlyReport()">📊 월간 리포트</button>
+        </div>
+
+        <!-- 크레딧 섹션 -->
+        <div class="credit-section">
+            <div class="credit-item">
+                <span class="credit-label">✨ made by</span>
+                <a href="https://blog.naver.com/forestindawn" target="_blank" class="blog-link">새벽숲</a>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3 class="section-title">📅 기록 달력</h3>
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav" onclick="changeMonth(-1)">‹ 이전</button>
+                    <div class="calendar-title" id="calendarTitle">2025년 10월</div>
+                    <button class="calendar-nav" onclick="changeMonth(1)">다음 ›</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- 달력이 여기에 생성됩니다 -->
+                </div>
+            </div>
+            
+            <h3 class="section-title">📋 최근 기록</h3>
+            <div id="historyContainer">
+                <p style="color: #6c757d; text-align: center;">아직 저장된 기록이 없습니다.</p>
+            </div>
+        </div>
+
+        <!-- 상세 기록 모달 -->
+        <div id="detailModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+                <div class="modal-header">
+                    <div class="modal-date" id="modalDate"></div>
+                </div>
+                <div id="modalContent">
+                    <!-- 상세 내용이 여기에 표시됩니다 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 도움말 모달 -->
+        <div id="helpModal" class="modal">
+            <div class="modal-content help-modal-content">
+                <span class="modal-close" onclick="closeHelpModal()">&times;</span>
+                <div class="modal-header">
+                    <div class="modal-date">📖 무드 다이어리 사용설명서</div>
+                </div>
+                <div class="help-content">
+                    <div class="help-section">
+                        <h3>🚀 시작하기</h3>
+                        <p>• 상단의 날짜를 선택하여 기록할 날짜를 정하세요<br>
+                        • 각 항목을 클릭하여 오늘의 상태를 기록하세요<br>
+                        • 모든 기록은 여러분의 브라우저에만 안전하게 저장됩니다</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🌤️ 날씨 기록</h3>
+                        <p>오늘의 날씨를 6가지 중에서 선택하세요:<br>
+                        ☀️ 맑음 | ☁️ 흐림 | ⛅ 구름많음 | 🌧️ 비 | 💨 바람 | ❄️ 눈</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>😊 기분 척도 (1-10)</h3>
+                        <p>• <strong>1-3</strong>: 우울하거나 힘든 상태<br>
+                        • <strong>4-6</strong>: 보통이거나 약간 안 좋은 상태<br>
+                        • <strong>7-8</strong>: 좋은 상태<br>
+                        • <strong>9-10</strong>: 매우 좋고 행복한 상태</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>⚡ 에너지 레벨 (1-5)</h3>
+                        <p>오늘의 체력이나 활력 정도를 선택하세요:<br>
+                        1단계(매우 피곤) → 5단계(에너지 넘침)</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🌱 자기관리</h3>
+                        <p>• <strong>운동</strong>: 걷기, 헬스, 요가 등<br>
+                        • <strong>명상</strong>: 명상, 심호흡, 마음챙김<br>
+                        • <strong>충분한 잠</strong>: 7-8시간 이상<br>
+                        • <strong>기타</strong>: 다른 자기관리 활동 (직접 입력 가능)</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📖 감정일기</h3>
+                        <p>오늘의 감정이나 특별한 일을 자유롭게 적어보세요<br>
+                        • 특별한 일이 있었나요?<br>
+                        • 감사한 일이나 아쉬웠던 일을 적어보세요</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>💾 기록 저장하기</h3>
+                        <p>• 모든 항목을 작성한 후 "💾 기록 저장하기" 버튼을 클릭하세요<br>
+                        • 저장이 완료되면 초록색 알림이 나타납니다<br>
+                        • 같은 날짜에 다시 저장하면 기존 기록이 업데이트됩니다</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📊 월간 리포트</h3>
+                        <p><strong>이번 달 기록을 종합 분석해서 텍스트 파일로 다운로드 받을 수 있어요!</strong><br><br>
+                        <strong>포함 내용:</strong><br>
+                        • 📈 이번 달 요약 (기록일수, 평균 기분/에너지)<br>
+                        • 🏆 자기관리 실천 현황 (운동, 명상, 수면 횟수)<br>
+                        • 🌤️ 날씨별 기분 분석<br>
+                        • 🌟 베스트 기분의 날 (일기 내용 포함)<br>
+                        • 💡 한 달 총평 및 다음 달 목표 제안<br><br>
+                        <strong>사용법:</strong><br>
+                        • 아래 달력에서 다운받을 달로 변경<br>
+                        • "📊 월간 리포트" 버튼 클릭<br>
+                        • 자동으로 텍스트 파일 다운로드<br>
+                        • 이메일에 첨부하거나 개인 기록으로 보관<br>
+                        • 매월 말에 다운로드해서 성장 과정 확인하세요!</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📅 기록 확인하기</h3>
+                        <p>• <strong>달력</strong>: 월별 기록 한눈에 보기<br>
+                        • <strong>🟡 노란테두리</strong>: 오늘 날짜<br>
+                        • <strong>🟢 초록배경</strong>: 기록이 있는 날<br>
+                        • <strong>😊 이모지</strong>: 그날의 기분<br>
+                        • <strong>작은 점들</strong>: 날씨(파랑), 자기관리(초록), 일기(노랑) 기록 여부<br>
+                        • <strong>날짜 클릭</strong>: 상세 기록 팝업으로 확인</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📝 기록 수정하기</h3>
+                        <p>• 상단 날짜 입력칸에서 수정하고 싶은 날짜를 선택하세요<br>
+                        • 기존 기록이 자동으로 불러와집니다<br>
+                        • 원하는 부분을 수정한 후 "💾 기록 저장하기"를 클릭하세요</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>💡 활용 팁</h3>
+                        <p><strong>꾸준히 기록하기:</strong><br>
+                        • 매일 같은 시간에 기록하는 습관 만들기 (예: 잠들기 전)<br>
+                        • 간단하게라도 꾸준히 기록하는 것이 중요합니다<br><br>
+                        <strong>패턴 찾기:</strong><br>
+                        • 달력을 보며 기분 좋은 날들의 공통점 찾아보기<br>
+                        • 에너지가 낮은 날과 높은 날의 차이점 분석하기<br>
+                        • 자기관리와 기분의 상관관계 관찰하기<br><br>
+                        <strong>목표 설정:</strong><br>
+                        • "일주일에 운동 3번 하기"<br>
+                        • "매일 충분히 잠자기"<br>
+                        • "기분 점수 평균 7점 이상 유지하기"</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>⚠️ 주의사항</h3>
+                        <p><strong>데이터 백업:</strong><br>
+                        • 브라우저 데이터를 지우면 기록이 사라집니다<br>
+                        • 중요한 기록은 별도로 복사해두시는 것을 권장합니다<br>
+                        • 다른 기기에서는 기록이 보이지 않습니다<br><br>
+                        <strong>브라우저 호환성:</strong><br>
+                        • 최신 버전의 크롬, 사파리, 파이어폭스, 엣지에서 사용 가능<br>
+                        • 인터넷 익스플로러에서는 일부 기능이 작동하지 않을 수 있습니다<br><br>
+                        <strong>개인정보 보호:</strong><br>
+                        • 모든 기록은 본인의 기기에만 저장됩니다<br>
+                        • 인터넷 연결 없이도 사용할 수 있습니다</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🆘 문제해결</h3>
+                        <p><strong>기록이 저장되지 않을 때:</strong><br>
+                        • 브라우저를 새로고침해보세요<br>
+                        • 다른 브라우저에서 시도해보세요<br>
+                        • 브라우저의 쿠키/로컬스토리지 설정을 확인해보세요<br><br>
+                        <strong>달력이 보이지 않을 때:</strong><br>
+                        • 페이지가 완전히 로드될 때까지 기다려보세요<br>
+                        • 브라우저를 새로고침해보세요<br><br>
+                        <strong>모바일에서 사용할 때:</strong><br>
+                        • 화면을 가로로 돌리면 더 편하게 사용할 수 있습니다<br>
+                        • 터치가 안 될 때는 조금 더 정확히 터치해보세요</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📱 모바일 사용자라면?</h3>
+                        <!--<p>✅ <strong>웹 버전 사용을 추천!</strong><br> -->
+                        🏠 Safari/Chrome에서 "홈화면에 추가"하면 앱처럼 사용 가능</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🌸 마무리</h3>
+                        <p>무드 다이어리는 여러분의 <strong>정신건강과 자기관리</strong>를 도와주는 도구입니다.<br><br>
+                        꾸준히 기록하다 보면:<br>
+                        • 자신의 <strong>감정 패턴</strong>을 이해할 수 있습니다<br>
+                        • <strong>스트레스 요인</strong>을 파악할 수 있습니다<br>
+                        • <strong>기분 좋은 활동들</strong>을 발견할 수 있습니다<br>
+                        • <strong>자기관리 습관</strong>을 만들 수 있습니다<br><br>
+                        작은 기록이 모여 큰 변화를 만들어냅니다! 💜<br><br>
+                        <strong>✨ made by 새벽숲</strong><br>
+                        무드 다이어리를 사용해주셔서 감사합니다! 건강하고 행복한 하루 되세요! 😊</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/javascript.js"></script>
+</body>
+</html>
+
